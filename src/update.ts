@@ -114,9 +114,8 @@ function detectPlatformKey(): string {
  * 0.0.1, 0.0.1-beta1). Pre-release versions sort *lower* than the base
  * version, per semver.
  *
- * Not a full semver implementation — does not handle pre-release with
- * dots ("0.0.1-rc.1"), build metadata, or non-numeric pre-release tags.
- * Good enough for our published versions; revisit if the schema grows.
+ * Not a full semver implementation: no build metadata. Pre-release tags are
+ * compared with digit runs numerically and other text as plain strings.
  */
 export function compareVersions(a: string, b: string): -1 | 0 | 1 {
   if (a === b) return 0;
@@ -137,9 +136,27 @@ export function compareVersions(a: string, b: string): -1 | 0 | 1 {
   if (A.pre === null && B.pre !== null) return 1;
   if (A.pre !== null && B.pre === null) return -1;
   if (A.pre === null && B.pre === null) return 0;
-  // Both prerelease: lexicographic on the tag string.
-  // (Good enough: "beta1" < "beta2" < "rc1".)
-  return (A.pre ?? "") < (B.pre ?? "") ? -1 : 1;
+  // Both prerelease: compare runs of digits numerically and everything else
+  // as plain text, so "beta2" < "beta10" and "alpha.2" < "alpha.10".
+  const tokens = (s: string) => s.match(/\d+|\D+/g) ?? [];
+  const ta = tokens(A.pre ?? "");
+  const tb = tokens(B.pre ?? "");
+  for (let i = 0; i < Math.max(ta.length, tb.length); i++) {
+    const x = ta[i];
+    const y = tb[i];
+    if (x === undefined) return -1;
+    if (y === undefined) return 1;
+    if (x === y) continue;
+    const nx = /^\d/.test(x);
+    const ny = /^\d/.test(y);
+    if (nx && ny) {
+      const d = Number(x) - Number(y);
+      if (d !== 0) return d < 0 ? -1 : 1;
+    } else {
+      return x < y ? -1 : 1;
+    }
+  }
+  return 0;
 }
 
 /**
