@@ -58,7 +58,6 @@ Then: review your diff — no unintended changes, no debug code, changes scoped 
 
 ## Do not touch (without explicit permission)
 
-- `.github/workflows/` — propose, don't apply
 - The `raindrop` CLI installer (`https://raindrop.sh/install`)
 - Publish/release configuration
 
