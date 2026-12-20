@@ -129,7 +129,6 @@ Use for custom TypeScript/Node agents and direct provider SDK calls. The core sh
 ```ts
 const raindrop = new Raindrop({
   writeKey: process.env.RAINDROP_WRITE_KEY,
-  endpoint: process.env.RAINDROP_ENDPOINT ?? process.env.RAINDROP_LOCAL_DEBUGGER,
 });
 
 const interaction = raindrop.begin({
@@ -143,9 +142,9 @@ const interaction = raindrop.begin({
 
 try {
   const output = await runAgentLoop();
-  interaction.finish({ output, model });
+  await interaction.finish({ output, model });
 } catch (err) {
-  interaction.finish({ output: `Error: ${err instanceof Error ? err.message : String(err)}` });
+  await interaction.finish({ output: `Error: ${err instanceof Error ? err.message : String(err)}` });
   throw err;
 } finally {
   await raindrop.flush();
